@@ -1,5 +1,7 @@
 # 🔬 ResearchX
 
+A multi-agent research API: CrewAI agents search the web and Stack Overflow in parallel and return one cited answer.
+
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![LitServe](https://img.shields.io/badge/LitServe-High--Performance%20Serving-orange.svg?logo=lightning&logoColor=white)](https://github.com/Lightning-AI/LitServe)
 [![CrewAI](https://img.shields.io/badge/CrewAI-Multi--Agent%20Orchestration-red.svg)](https://crewai.com)
