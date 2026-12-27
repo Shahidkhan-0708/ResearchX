@@ -1,14 +1,14 @@
 # 🔬 ResearchX
 
-A multi-agent research API: CrewAI agents search the web and Stack Overflow in parallel and return one cited answer.
+A multi-agent research API: CrewAI agents search the web and Stack Overflow and return one answer with source URLs.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![LitServe](https://img.shields.io/badge/LitServe-High--Performance%20Serving-orange.svg?logo=lightning&logoColor=white)](https://github.com/Lightning-AI/LitServe)
+[![LitServe](https://img.shields.io/badge/LitServe-Serving-orange.svg?logo=lightning&logoColor=white)](https://github.com/Lightning-AI/LitServe)
 [![CrewAI](https://img.shields.io/badge/CrewAI-Multi--Agent%20Orchestration-red.svg)](https://crewai.com)
-[![Groq](https://img.shields.io/badge/Groq-Ultra--Fast%20Inference-green.svg)](https://groq.com)
+[![Groq](https://img.shields.io/badge/Groq-Inference-green.svg)](https://groq.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **ResearchX** is a production-ready, high-throughput Agentic Retrieval-Augmented Generation (RAG) microservice. Powered by **CrewAI**, **LitServe**, and **Groq LLMs**, ResearchX autonomously gathers technical and factual insights by simultaneously searching the live web and parsing high-reputation Stack Overflow discussions with working code solutions.
+> **ResearchX** is an experimental multi-agent research service built with **CrewAI**, **LitServe**, and **Groq**. A researcher agent searches the live web (Serper) and Stack Overflow, and a writer agent synthesises an answer that cites source URLs. It is a portfolio project, not a hardened production service: there is no load testing, and throughput/latency are unmeasured.
 
 ---
 
@@ -41,7 +41,7 @@ Traditional RAG systems query static vector databases that quickly become stale 
 **ResearchX** solves this by employing autonomous collaborative agents that:
 1. **Understand technical intent** behind developer queries.
 2. **Execute live multi-source retrieval** via Google Serper API (web search) and the StackExchange API (parsing accepted solutions, vote scores, and code blocks).
-3. **Cross-verify claims and synthesize answers** into structured, cited technical reports served over an optimized [LitServe](https://github.com/Lightning-AI/LitServe) HTTP microservice.
+3. **Synthesize answers** into a response with source URLs, served over a [LitServe](https://github.com/Lightning-AI/LitServe) HTTP endpoint. Citations come from the researcher agent's output; they are not independently verified.
 
 ---
 
@@ -90,12 +90,12 @@ flowchart TD
 
 ## ✨ Key Features
 
-- **⚡ Blazing Fast Multi-Agent Inference**: Driven by Groq's LPUs via OpenAI-compatible endpoints with high Tokens Per Minute (TPM) limits.
+- **Multi-Agent Inference**: Groq via its OpenAI-compatible endpoint (model set by `GROQ_MODEL`, default `openai/gpt-oss-20b`).
 - **🌐 Real-Time Web Exploration**: Integrates `SerperDevTool` to discover relevant technical documentation, release notes, and blogs.
 - **💡 Deep Stack Overflow Parsing**: Custom tool directly interacts with StackExchange 2.3 API using markdown body filters (`!6W.4nGBM(McLa`), fetching highest-voted answers and code snippets without HTML clutter.
-- **🚀 Production-Grade LitServe Backend**: Minimalist, high-performance model serving engine supporting asynchronous batching and low-latency response delivery.
-- **💻 CLI with Simulated Streaming**: Interactive terminal client displaying smooth word-by-word streaming of agent outputs.
-- **🔒 Secure & Extensible**: Fully decoupled configuration with `.env` secret isolation and easily pluggable agent tools.
+- **LitServe Backend**: HTTP serving with optional `X-API-Key` auth (`API_KEY`) and a basic per-IP rate limit. Port is set by `PORT` (default 8000).
+- **CLI Client**: `client.py` posts a query and prints the full response (no streaming). Server URL/timeout via `RESEARCHX_URL` / `RESEARCHX_TIMEOUT`.
+- **Config via `.env`**: required keys are validated at startup with a clear error if missing.
 
 ---
 
@@ -165,7 +165,7 @@ SERPER_API_KEY=your_serper_api_key_here
 
 ### 1. Starting the LitServe Backend
 
-Run the server script to launch the LitServe API on `http://127.0.0.1:8000`:
+Run the server script to launch the LitServe API (default `http://127.0.0.1:8000`, override with `PORT`):
 ```bash
 python server.py
 ```
@@ -180,7 +180,7 @@ python client.py --query "How to resolve 'concurrent map read and map write' pan
 
 ### 3. Running the Multi-Tool Verification Suite
 
-Execute the automated test script to test multi-tool orchestration across both Google Search and Stack Overflow:
+`stackoverflow_test.py` is a live integration check (needs real API keys), not a unit test. Unit tests for request validation run offline with `python -m unittest test_validation`. Live check:
 ```bash
 python stackoverflow_test.py
 ```
@@ -227,9 +227,9 @@ Sends a query payload to the autonomous agent crew.
 
 ## 🔧 Configuration & Extensibility
 
-- **Change LLM Model**: In `server.py`, modify the `model` argument in the `LLM(...)` declaration (e.g., `openai/llama-3.3-70b-versatile` or `openai/gpt-4o-mini`).
+- **Change LLM Model**: set `GROQ_MODEL` in `.env` (default `openai/gpt-oss-20b`).
 - **Add New Custom Tools**: Decorate any Python function with `@tool("Tool Name")` from `crewai.tools` and append it to `researcher_agent`'s `tools` array.
-- **Port Configuration**: Change the port in `server.py` (`server.run(port=8000)`).
+- **Port Configuration**: set `PORT` in `.env` (default 8000).
 
 ---
 
